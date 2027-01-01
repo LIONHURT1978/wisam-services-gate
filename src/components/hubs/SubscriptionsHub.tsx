@@ -6,17 +6,15 @@ import { useApp } from '../../contexts/AppContext';
 import { formatIqd } from '../../lib/exportUtils';
 import type { PaymentMethod, PaymentRecord, PlanId, SubscriptionPlan } from '../../lib/types';
 
-const METHODS: { id: PaymentMethod; labelAr: string; labelEn: string; accountNumber: string }[] = [
-  { id: 'zaincash', labelAr: 'زين كاش', labelEn: 'ZainCash', accountNumber: settings.zainCashNumber || '' },
-  { id: 'mastercard', labelAr: 'ماستر كارد', labelEn: 'Mastercard', accountNumber: settings.masterCardNumber || '' },
-].filter((m) => m.accountNumber && (m.id !== 'mastercard' || /^\\d{10}(?:\\d{2})?$/.test(m.accountNumber)));
-
 export const SubscriptionsHub: React.FC = () => {
   const { firebaseUser, profile, plans, currentPlan, settings, isRtl, language, showToast } = useApp();
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
   const [method, setMethod] = useState<PaymentMethod>('zaincash');
-  const availableMethods = METHODS;
+  const availableMethods: { id: PaymentMethod; labelAr: string; labelEn: string; accountNumber: string }[] = [
+    { id: 'zaincash', labelAr: 'زين كاش', labelEn: 'ZainCash', accountNumber: settings.zainCashNumber || '' },
+    { id: 'mastercard', labelAr: 'ماستر كارد', labelEn: 'Mastercard', accountNumber: settings.masterCardNumber || '' },
+  ].filter((m) => m.accountNumber && (m.id !== 'mastercard' || /^\\d{10}(?:\\d{2})?$/.test(m.accountNumber)));
   const [referenceNumber, setReferenceNumber] = useState('');
   const [receiptNote, setReceiptNote] = useState('');
   const [receiptName, setReceiptName] = useState('');
@@ -50,6 +48,7 @@ export const SubscriptionsHub: React.FC = () => {
       showToast(isRtl ? 'لا توجد طريقة دفع مهيأة. يرجى التواصل مع الإدارة.' : 'No payment method is configured.', 'error');
       return;
     }
+    const selectedMethod = availableMethods.some((m) => m.id === method) ? method : availableMethods[0].id;
     if (referenceNumber.trim().length < 3) {
       showToast(isRtl ? 'يرجى إدخال رقم العملية أو المرجع.' : 'Please enter transaction reference number.', 'error');
       return;
@@ -62,7 +61,7 @@ export const SubscriptionsHub: React.FC = () => {
         userName: profile.fullName,
         planId: selectedPlan.id as PlanId,
         amountIqd: selectedPlan.priceIqd,
-        method,
+        method: selectedMethod,
         referenceNumber: referenceNumber.trim(),
         receiptNote: receiptNote.trim(),
         receiptPreviewName: receiptName,
