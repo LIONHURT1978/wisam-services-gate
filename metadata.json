@@ -1,0 +1,6 @@
+{
+  "name": "WISAM SERVICES",
+  "description": "منصة وسام للخدمات الإلكترونية — كل خدماتك الرقمية في مكان واحد. منصة SaaS متكاملة للمستندات والذكاء الاصطناعي والمحاسبة والتصميم والموارد البشرية والتعليم والتسويق والأدوات اليومية والتخزين السحابي في العراق.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

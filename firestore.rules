@@ -1,0 +1,256 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'iipswisam@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUserProfileCreate(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'fullName', 'role', 'planId', 'subscriptionStatus', 'aiCreditsRemaining', 'storageUsedBytes', 'isActive', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'fullName', 'phone', 'city', 'accountType', 'role', 'planId', 'subscriptionStatus', 'subscriptionStart', 'subscriptionEnd', 'aiCreditsRemaining', 'storageUsedBytes', 'language', 'theme', 'photoUrl', 'isActive', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid
+        && data.email is string && data.email.size() <= 200 && data.email == request.auth.token.email
+        && data.fullName is string && data.fullName.size() <= 120
+        && data.role is string && (data.role == 'user' || (isBootstrappedAdmin() && data.role == 'super_admin'))
+        && data.planId is string && data.planId == 'free'
+        && data.subscriptionStatus is string && data.subscriptionStatus == 'active'
+        && data.aiCreditsRemaining is number && data.aiCreditsRemaining >= 0 && data.aiCreditsRemaining <= 50
+        && data.storageUsedBytes is number && data.storageUsedBytes == 0
+        && data.isActive is bool && data.isActive == true
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isValidUserProfileUpdate(data) {
+      return data.uid is string && data.uid.size() <= 128
+        && data.email is string && data.email.size() <= 200
+        && data.fullName is string && data.fullName.size() <= 120
+        && data.role is string && data.role in ['user', 'admin', 'super_admin']
+        && data.planId is string && data.planId in ['free', 'personal', 'pro', 'business']
+        && data.subscriptionStatus is string && data.subscriptionStatus in ['active', 'expired', 'pending', 'suspended']
+        && data.aiCreditsRemaining is number && data.aiCreditsRemaining >= 0 && data.aiCreditsRemaining <= 1000000
+        && data.storageUsedBytes is number && data.storageUsedBytes >= 0 && data.storageUsedBytes <= 100000000000
+        && data.isActive is bool
+        && data.updatedAt == request.time;
+    }
+
+    function isValidWorkspaceRecord(data, userId) {
+      return data.keys().hasAll(['ownerId', 'module', 'category', 'title', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'module', 'category', 'title', 'amount', 'status', 'payload', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.module is string && data.module in ['accounting', 'hr', 'education', 'marketing', 'storage', 'folder', 'design', 'ai_history', 'usage', 'invoice', 'notification']
+        && data.category is string && data.category.size() <= 80
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && (!('amount' in data) || data.amount is number)
+        && (!('status' in data) || (data.status is string && data.status.size() <= 60))
+        && (!('payload' in data) || data.payload is map)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPaymentCreate(data) {
+      return data.keys().hasAll(['userId', 'userEmail', 'planId', 'amountIqd', 'method', 'status', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'userEmail', 'userName', 'planId', 'amountIqd', 'method', 'referenceNumber', 'receiptNote', 'receiptPreviewName', 'status', 'rejectionReason', 'createdAt', 'updatedAt'])
+        && data.userId is string && data.userId == request.auth.uid
+        && data.userEmail is string && data.userEmail.size() <= 200
+        && data.planId is string && data.planId in ['personal', 'pro', 'business']
+        && data.amountIqd is number && data.amountIqd > 0 && data.amountIqd <= 100000000
+        && data.method is string && data.method in ['zaincash', 'fastpay', 'fib', 'qicard', 'manual']
+        && data.status is string && data.status == 'pending'
+        && data.createdAt == request.time;
+    }
+
+    function isValidPaymentUpdate(data) {
+      return data.userId is string && data.userId.size() <= 128
+        && data.userEmail is string && data.userEmail.size() <= 200
+        && data.planId is string && data.planId in ['personal', 'pro', 'business']
+        && data.amountIqd is number && data.amountIqd > 0
+        && data.method is string && data.method in ['zaincash', 'fastpay', 'fib', 'qicard', 'manual']
+        && data.status is string && data.status in ['pending', 'approved', 'rejected']
+        && (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 400));
+    }
+
+    function isValidTicketCreate(data) {
+      return data.keys().hasAll(['userId', 'userEmail', 'subject', 'category', 'message', 'status', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'userEmail', 'userName', 'subject', 'category', 'message', 'status', 'adminReply', 'createdAt', 'updatedAt'])
+        && data.userId is string && data.userId == request.auth.uid
+        && data.userEmail is string && data.userEmail.size() <= 200
+        && data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 180
+        && data.category is string && data.category.size() <= 60
+        && data.message is string && data.message.size() >= 3 && data.message.size() <= 3000
+        && data.status is string && data.status == 'open'
+        && data.createdAt == request.time;
+    }
+
+    function isValidTicketUpdate(data) {
+      return data.userId is string && data.userId.size() <= 128
+        && data.subject is string && data.subject.size() <= 180
+        && data.message is string && data.message.size() <= 3000
+        && data.status is string && data.status in ['open', 'in_progress', 'resolved', 'closed']
+        && (!('adminReply' in data) || (data.adminReply is string && data.adminReply.size() <= 3000));
+    }
+
+    function isValidPlan(data) {
+      return data.keys().hasAll(['id', 'nameAr', 'nameEn', 'priceIqd', 'durationDays', 'aiCreditsMonthly', 'storageLimitMb', 'monthlyOperationsLimit', 'isActive'])
+        && data.id is string && data.id.size() <= 60
+        && data.nameAr is string && data.nameAr.size() <= 100
+        && data.nameEn is string && data.nameEn.size() <= 100
+        && data.priceIqd is number && data.priceIqd >= 0 && data.priceIqd <= 100000000
+        && data.durationDays is number && data.durationDays >= 1 && data.durationDays <= 3660
+        && data.aiCreditsMonthly is number && data.aiCreditsMonthly >= 0
+        && data.storageLimitMb is number && data.storageLimitMb >= 0
+        && data.monthlyOperationsLimit is number && data.monthlyOperationsLimit >= 0
+        && data.isActive is bool;
+    }
+
+    function isValidContactCreate(data) {
+      return data.keys().hasAll(['name', 'email', 'message', 'createdAt'])
+        && data.keys().hasOnly(['name', 'email', 'phone', 'message', 'createdAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 200
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
+        && data.message is string && data.message.size() >= 5 && data.message.size() <= 2000
+        && data.createdAt == request.time;
+    }
+
+    // Bootstrapped admin directory (read-only by owner/admin, write by bootstrapped super_admin)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(adminUid) && isBootstrappedAdmin();
+    }
+
+    // User profiles — strict PII isolation
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isVerified() && isOwner(userId) && isValidUserProfileCreate(incoming(), userId);
+      allow update: if isValidId(userId) && isValidUserProfileUpdate(incoming()) && (
+        isAdmin() || (
+          isOwner(userId)
+          && incoming().uid == existing().uid
+          && incoming().email == existing().email
+          && incoming().role == existing().role
+          && incoming().planId == existing().planId
+          && incoming().subscriptionStatus == existing().subscriptionStatus
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'city', 'accountType', 'language', 'theme', 'photoUrl', 'aiCreditsRemaining', 'storageUsedBytes', 'updatedAt'])
+          && incoming().aiCreditsRemaining <= existing().aiCreditsRemaining
+        )
+      );
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      // Strictly isolated per-user workspace records (Accounting, HR, Education, Marketing, Storage, Design, AI History, Usage)
+      match /records/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow create: if isValidId(userId) && isValidId(recordId) && isVerified() && isOwner(userId)
+          && isValidWorkspaceRecord(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if isValidId(userId) && isValidId(recordId) && isValidWorkspaceRecord(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && (isOwner(userId) || isAdmin());
+        allow delete: if isValidId(userId) && isValidId(recordId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Subscription plans — publicly viewable, admin writable
+    match /subscription_plans/{planId} {
+      allow get: if isValidId(planId);
+      allow list: if true;
+      allow create, update: if isValidId(planId) && isAdmin() && isValidPlan(incoming());
+      allow delete: if isValidId(planId) && isAdmin();
+    }
+
+    // Payments — users create pending payments and read only their own; admins review & approve/reject
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId) && (
+        isAdmin() || (isSignedIn() && existing().userId == request.auth.uid)
+      );
+      allow list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+      allow create: if isValidId(paymentId) && isVerified() && isValidPaymentCreate(incoming());
+      allow update: if isValidId(paymentId) && isAdmin() && isValidPaymentUpdate(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(paymentId) && isAdmin();
+    }
+
+    // Support tickets — isolated to ticket owner or admin
+    match /support_tickets/{ticketId} {
+      allow get: if isValidId(ticketId) && (
+        isAdmin() || (isSignedIn() && existing().userId == request.auth.uid)
+      );
+      allow list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+      allow create: if isValidId(ticketId) && isVerified() && isValidTicketCreate(incoming());
+      allow update: if isValidId(ticketId) && isValidTicketUpdate(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && (isAdmin() || (isOwner(existing().userId) && incoming().diff(existing()).affectedKeys().hasOnly(['message', 'status', 'updatedAt']) && incoming().status in ['open', 'closed']));
+      allow delete: if isValidId(ticketId) && isAdmin();
+    }
+
+    // Public contact inquiries — write-only for visitors, read/delete for admins
+    match /contact_messages/{messageId} {
+      allow create: if isValidId(messageId) && isValidContactCreate(incoming());
+      allow get, list, delete: if isAdmin();
+    }
+
+    // Global platform settings — public read, admin write
+    match /system_settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if true;
+      allow create, update, delete: if isValidId(settingId) && isAdmin();
+    }
+
+    // Audit logs — admin only
+    match /audit_logs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(logId) && isAdmin()
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Services catalog overrides — public read, admin write
+    match /services_catalog/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create, update, delete: if isValidId(serviceId) && isAdmin();
+    }
+  }
+}

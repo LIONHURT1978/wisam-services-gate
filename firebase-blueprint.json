@@ -1,0 +1,169 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile, role, subscription tier, AI credits, and preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "city": { "type": "string", "maxLength": 80 },
+        "accountType": { "type": "string", "enum": ["individual", "student", "employee", "business", "enterprise"] },
+        "role": { "type": "string", "enum": ["user", "admin", "super_admin"] },
+        "planId": { "type": "string", "enum": ["free", "personal", "pro", "business"] },
+        "subscriptionStatus": { "type": "string", "enum": ["active", "expired", "pending", "suspended"] },
+        "aiCreditsRemaining": { "type": "number" },
+        "storageUsedBytes": { "type": "number" },
+        "language": { "type": "string", "enum": ["ar", "en"] },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "fullName", "role", "planId", "subscriptionStatus", "aiCreditsRemaining", "storageUsedBytes", "isActive", "createdAt", "updatedAt"]
+    },
+    "SubscriptionPlan": {
+      "title": "SubscriptionPlan",
+      "description": "Editable subscription plans priced in Iraqi Dinar (IQD).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 60 },
+        "nameAr": { "type": "string", "maxLength": 100 },
+        "nameEn": { "type": "string", "maxLength": 100 },
+        "priceIqd": { "type": "number" },
+        "durationDays": { "type": "number" },
+        "aiCreditsMonthly": { "type": "number" },
+        "storageLimitMb": { "type": "number" },
+        "monthlyOperationsLimit": { "type": "number" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["id", "nameAr", "nameEn", "priceIqd", "durationDays", "aiCreditsMonthly", "storageLimitMb", "monthlyOperationsLimit", "isActive"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Subscription payment requests including manual transfer receipts awaiting admin review.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 200 },
+        "planId": { "type": "string", "enum": ["free", "personal", "pro", "business"] },
+        "amountIqd": { "type": "number" },
+        "method": { "type": "string", "enum": ["zaincash", "fastpay", "fib", "qicard", "manual"] },
+        "referenceNumber": { "type": "string", "maxLength": 120 },
+        "receiptNote": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "rejectionReason": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userEmail", "planId", "amountIqd", "method", "status", "createdAt"]
+    },
+    "WorkspaceRecord": {
+      "title": "WorkspaceRecord",
+      "description": "Isolated per-user business/HR/education/marketing/storage/usage record stored under users/{uid}/records.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "module": { "type": "string", "enum": ["accounting", "hr", "education", "marketing", "storage", "folder", "design", "ai_history", "usage", "invoice", "notification"] },
+        "category": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 200 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "maxLength": 60 },
+        "payload": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "module", "category", "title", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer support tickets with status and replies.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "maxLength": 60 },
+        "message": { "type": "string", "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] },
+        "adminReply": { "type": "string", "maxLength": 3000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userEmail", "subject", "category", "message", "status", "createdAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Public contact form inquiries submitted from landing page.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "message", "createdAt"]
+    },
+    "SystemSetting": {
+      "title": "SystemSetting",
+      "description": "Platform global configuration managed by admins.",
+      "type": "object",
+      "properties": {
+        "platformName": { "type": "string", "maxLength": 120 },
+        "taglineAr": { "type": "string", "maxLength": 200 },
+        "supportEmail": { "type": "string", "maxLength": 200 },
+        "supportPhone": { "type": "string", "maxLength": 60 },
+        "currency": { "type": "string", "maxLength": 10 }
+      },
+      "required": ["platformName", "currency"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Administrative action audit logs.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "maxLength": 160 },
+        "targetId": { "type": "string", "maxLength": 160 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Isolated user profiles, subscription status, AI credits, and storage usage."
+    },
+    "/users/{userId}/records/{recordId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Strictly user-isolated records across accounting, HR, education, marketing, files, folders, designs, AI history, usage logs, invoices, and notifications."
+    },
+    "/subscription_plans/{planId}": {
+      "schema": { "$ref": "#/entities/SubscriptionPlan" },
+      "description": "Publicly readable subscription plan definitions priced in IQD, editable only by admins."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Payment requests and verification records."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer support tickets."
+    },
+    "/contact_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Public inquiries from the landing page contact form."
+    },
+    "/system_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SystemSetting" },
+      "description": "Platform global settings readable by visitors, writable by admins only."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Admin-only audit trail."
+    }
+  }
+}
