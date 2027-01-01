@@ -17,7 +17,7 @@ export const DEFAULT_SETTINGS: SystemSetting = {
   currency: 'IQD',
   aiModel: 'gemini-helium',
   zainCashNumber: '07812636447',
-  masterCardNumber: '',
+  masterCardNumber: '6294080350',
 };
 
 export const PLAN_RANK: Record<PlanId, number> = {
