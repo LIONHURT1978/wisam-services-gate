@@ -4,7 +4,7 @@ export type Language = 'ar' | 'en';
 export type ThemeMode = 'light' | 'dark';
 export type UserRole = 'user' | 'admin' | 'super_admin';
 export type PlanId = 'free' | 'personal' | 'pro' | 'business';
-export type PaymentMethod = 'zaincash' | 'fastpay' | 'fib' | 'qicard' | 'manual';
+export type PaymentMethod = 'zaincash' | 'mastercard' | 'fastpay' | 'fib' | 'qicard' | 'manual';
 export type AccountType = 'individual' | 'student' | 'employee' | 'business' | 'enterprise';
 
 export type HubId =
@@ -154,6 +154,8 @@ export interface SystemSetting {
   city: string;
   currency: string;
   aiModel: string;
+  zainCashNumber?: string;
+  masterCardNumber?: string;
 }
 
 export interface AuditLog {
