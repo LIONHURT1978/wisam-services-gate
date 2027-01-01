@@ -16,6 +16,8 @@ export const DEFAULT_SETTINGS: SystemSetting = {
   city: 'بغداد — العراق',
   currency: 'IQD',
   aiModel: 'gemini-helium',
+  zainCashNumber: '07812636447',
+  masterCardNumber: '',
 };
 
 export const PLAN_RANK: Record<PlanId, number> = {
