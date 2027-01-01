@@ -6,19 +6,17 @@ import { useApp } from '../../contexts/AppContext';
 import { formatIqd } from '../../lib/exportUtils';
 import type { PaymentMethod, PaymentRecord, PlanId, SubscriptionPlan } from '../../lib/types';
 
-const METHODS: { id: PaymentMethod; labelAr: string; labelEn: string }[] = [
-  { id: 'zaincash', labelAr: 'ZainCash زين كاش', labelEn: 'ZainCash' },
-  { id: 'fastpay', labelAr: 'FastPay فاست باي', labelEn: 'FastPay' },
-  { id: 'fib', labelAr: 'FIB المصرف العراقي الأول', labelEn: 'FIB' },
-  { id: 'qicard', labelAr: 'Qi Card كي كارد', labelEn: 'Qi Card' },
-  { id: 'manual', labelAr: 'تحويل يدوي (إيصال)', labelEn: 'Manual Transfer' },
-];
+const METHODS: { id: PaymentMethod; labelAr: string; labelEn: string; accountNumber: string }[] = [
+  { id: 'zaincash', labelAr: 'زين كاش', labelEn: 'ZainCash', accountNumber: settings.zainCashNumber || '' },
+  { id: 'mastercard', labelAr: 'ماستر كارد', labelEn: 'Mastercard', accountNumber: settings.masterCardNumber || '' },
+].filter((m) => m.accountNumber && (m.id !== 'mastercard' || /^\\d{10}(?:\\d{2})?$/.test(m.accountNumber)));
 
 export const SubscriptionsHub: React.FC = () => {
-  const { firebaseUser, profile, plans, currentPlan, isRtl, language, showToast } = useApp();
+  const { firebaseUser, profile, plans, currentPlan, settings, isRtl, language, showToast } = useApp();
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
   const [method, setMethod] = useState<PaymentMethod>('zaincash');
+  const availableMethods = METHODS;
   const [referenceNumber, setReferenceNumber] = useState('');
   const [receiptNote, setReceiptNote] = useState('');
   const [receiptName, setReceiptName] = useState('');
@@ -48,6 +46,10 @@ export const SubscriptionsHub: React.FC = () => {
   const handleSubmitPayment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firebaseUser || !profile || !selectedPlan) return;
+    if (availableMethods.length === 0) {
+      showToast(isRtl ? 'لا توجد طريقة دفع مهيأة. يرجى التواصل مع الإدارة.' : 'No payment method is configured.', 'error');
+      return;
+    }
     if (referenceNumber.trim().length < 3) {
       showToast(isRtl ? 'يرجى إدخال رقم العملية أو المرجع.' : 'Please enter transaction reference number.', 'error');
       return;
@@ -177,15 +179,25 @@ export const SubscriptionsHub: React.FC = () => {
             </p>
             <div>
               <label className="block text-xs font-medium mb-1">{isRtl ? 'طريقة الدفع' : 'Payment Method'}</label>
-              <select
-                value={method}
-                onChange={(e) => setMethod(e.target.value as PaymentMethod)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm"
-              >
-                {METHODS.map((m) => (
-                  <option key={m.id} value={m.id}>{isRtl ? m.labelAr : m.labelEn}</option>
-                ))}
-              </select>
+              {availableMethods.length === 0 ? (
+                <p className="text-xs text-rose-600">{isRtl ? 'لا توجد طريقة دفع مهيأة حالياً. يرجى التواصل مع الإدارة.' : 'No payment method is configured. Please contact support.'}</p>
+              ) : (
+                <>
+                  <select
+                    value={availableMethods.some((m) => m.id === method) ? method : availableMethods[0].id}
+                    onChange={(e) => setMethod(e.target.value as PaymentMethod)}
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm"
+                  >
+                    {availableMethods.map((m) => (
+                      <option key={m.id} value={m.id}>{isRtl ? m.labelAr : m.labelEn}</option>
+                    ))}
+                  </select>
+                  <div className="mt-2 rounded-lg border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/30 p-3">
+                    <p className="text-xs text-slate-600 dark:text-slate-300">{isRtl ? 'حوّل مبلغ الاشتراك إلى الرقم التالي:' : 'Transfer the subscription amount to:'}</p>
+                    <p dir="ltr" className="mt-1 text-base font-bold font-mono tracking-wide text-blue-800 dark:text-blue-300">{availableMethods.find((m) => m.id === method)?.accountNumber || availableMethods[0].accountNumber}</p>
+                  </div>
+                </>
+              )}
             </div>
             <div>
               <label className="block text-xs font-medium mb-1">{isRtl ? 'رقم العملية / المرجع' : 'Transaction Reference'}</label>
