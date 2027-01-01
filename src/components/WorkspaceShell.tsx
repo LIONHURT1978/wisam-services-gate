@@ -24,6 +24,7 @@ import {
   ChevronLeft,
   Home,
   User,
+  Info,
 } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { DEFAULT_AVATAR, SERVICE_HUBS } from '../lib/catalog';
@@ -45,6 +46,7 @@ const NAV_ICON_MAP: Record<HubId, React.FC<{ className?: string }>> = {
   subscriptions: CreditCard,
   support: LifeBuoy,
   profile: User,
+  about: Info,
   admin: Shield,
 };
 
@@ -79,6 +81,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({ children }) => {
   const accountNavItems: { id: HubId; labelAr: string; labelEn: string }[] = [
     { id: 'subscriptions', labelAr: 'الاشتراكات والمدفوعات', labelEn: 'Billing & Plans' },
     { id: 'support', labelAr: 'الدعم الفني', labelEn: 'Support' },
+    { id: 'about', labelAr: 'عن الموقع', labelEn: 'About' },
     { id: 'profile', labelAr: 'الملف الشخصي', labelEn: 'Profile' },
     ...(isAdmin ? [{ id: 'admin' as HubId, labelAr: 'لوحة المدير', labelEn: 'Admin Console' }] : []),
   ];

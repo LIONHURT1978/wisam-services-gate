@@ -12,7 +12,7 @@ export const DEFAULT_SETTINGS: SystemSetting = {
   taglineAr: 'كل خدماتك الرقمية في مكان واحد',
   taglineEn: 'All your digital services in one place',
   supportEmail: 'iipswisam@gmail.com',
-  supportPhone: '+964 770 000 0000',
+  supportPhone: '07812636447',
   city: 'بغداد — العراق',
   currency: 'IQD',
   aiModel: 'gemini-helium',

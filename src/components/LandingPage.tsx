@@ -144,7 +144,7 @@ export const LandingPage: React.FC = () => {
             <BrandLogo />
           </a>
 
-          {/* Zone 2: 4 concise single-line text nav links */}
+          {/* Zone 2: 5 concise single-line text nav links */}
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300">
             <a href="#hubs" className="hover:text-blue-700 dark:hover:text-indigo-400 transition-colors whitespace-nowrap shrink-0">
               {isRtl ? 'مراكز الخدمات' : 'Service Hubs'}
@@ -152,6 +152,12 @@ export const LandingPage: React.FC = () => {
             <a href="#pricing" className="hover:text-blue-700 dark:hover:text-indigo-400 transition-colors whitespace-nowrap shrink-0">
               {isRtl ? 'الباقات والأسعار' : 'Pricing'}
             </a>
+            <button
+              onClick={() => setViewMode('about')}
+              className="hover:text-blue-700 dark:hover:text-indigo-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {isRtl ? 'عن الموقع' : 'About'}
+            </button>
             <a href="#faq" className="hover:text-blue-700 dark:hover:text-indigo-400 transition-colors whitespace-nowrap shrink-0">
               {isRtl ? 'الأسئلة الشائعة' : 'FAQ'}
             </a>
@@ -764,6 +770,7 @@ export const LandingPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-5 text-xs text-slate-600 dark:text-slate-400">
             <a href="#hubs" className="hover:text-blue-700 dark:hover:text-indigo-400">{isRtl ? 'الخدمات' : 'Services'}</a>
             <a href="#pricing" className="hover:text-blue-700 dark:hover:text-indigo-400">{isRtl ? 'الأسعار' : 'Pricing'}</a>
+            <button onClick={() => setViewMode('about')} className="hover:text-blue-700 dark:hover:text-indigo-400 cursor-pointer">{isRtl ? 'عن الموقع' : 'About'}</button>
             <a href="#faq" className="hover:text-blue-700 dark:hover:text-indigo-400">{isRtl ? 'الأسئلة' : 'FAQ'}</a>
             <a href="#contact" className="hover:text-blue-700 dark:hover:text-indigo-400">{isRtl ? 'الدعم' : 'Support'}</a>
           </div>

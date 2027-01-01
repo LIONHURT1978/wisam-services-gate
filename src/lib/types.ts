@@ -22,6 +22,7 @@ export type HubId =
   | 'subscriptions'
   | 'support'
   | 'profile'
+  | 'about'
   | 'admin';
 
 export interface UserProfile {

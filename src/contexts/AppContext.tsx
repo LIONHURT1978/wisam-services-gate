@@ -50,7 +50,7 @@ interface AppContextValue {
   isRtl: boolean;
   theme: ThemeMode;
   activeHub: HubId;
-  viewMode: 'landing' | 'app';
+  viewMode: 'landing' | 'about' | 'app';
   plans: SubscriptionPlan[];
   settings: SystemSetting;
   currentPlan: SubscriptionPlan;
@@ -58,7 +58,7 @@ interface AppContextValue {
   setLanguage: (lang: Language) => void;
   toggleTheme: () => void;
   setActiveHub: (hub: HubId) => void;
-  setViewMode: (mode: 'landing' | 'app') => void;
+  setViewMode: (mode: 'landing' | 'about' | 'app') => void;
   navigateToHub: (hub: HubId) => void;
   handleGoogleSignIn: () => Promise<void>;
   handleSignOut: () => Promise<void>;
@@ -81,7 +81,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [plans, setPlans] = useState<SubscriptionPlan[]>(DEFAULT_PLANS);
   const [settings, setSettings] = useState<SystemSetting>(DEFAULT_SETTINGS);
   const [activeHub, setActiveHub] = useState<HubId>('overview');
-  const [viewMode, setViewMode] = useState<'landing' | 'app'>('landing');
+  const [viewMode, setViewMode] = useState<'landing' | 'about' | 'app'>('landing');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const [language, setLanguageState] = useState<Language>(() => {

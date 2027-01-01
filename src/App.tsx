@@ -19,6 +19,7 @@ import { StorageHub } from './components/hubs/StorageHub';
 import { SubscriptionsHub } from './components/hubs/SubscriptionsHub';
 import { SupportHub } from './components/hubs/SupportHub';
 import { ProfileHub } from './components/hubs/ProfileHub';
+import { AboutPage } from './components/AboutPage';
 import { AdminDashboardHub } from './components/hubs/AdminDashboardHub';
 
 const AppRouter: React.FC = () => {
@@ -34,6 +35,10 @@ const AppRouter: React.FC = () => {
 
   if (viewMode === 'landing') {
     return <LandingPage />;
+  }
+
+  if (viewMode === 'about') {
+    return <AboutPage />;
   }
 
   if (!firebaseUser) {
@@ -89,6 +94,8 @@ const AppRouter: React.FC = () => {
         return <SupportHub />;
       case 'profile':
         return <ProfileHub />;
+      case 'about':
+        return <AboutPage embedded />;
       case 'admin':
         return <AdminDashboardHub />;
       default:
