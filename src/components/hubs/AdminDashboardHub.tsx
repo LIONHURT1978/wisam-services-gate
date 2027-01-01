@@ -378,6 +378,18 @@ export const AdminDashboardHub: React.FC = () => {
           <input value={formSettings.taglineAr} onChange={(e) => setFormSettings((p) => ({ ...p, taglineAr: e.target.value }))} placeholder="الشعار بالعربية" className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
           <input value={formSettings.supportEmail} onChange={(e) => setFormSettings((p) => ({ ...p, supportEmail: e.target.value }))} placeholder="Support Email" className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
           <input value={formSettings.supportPhone} onChange={(e) => setFormSettings((p) => ({ ...p, supportPhone: e.target.value }))} placeholder="Support Phone" className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+          <div className="pt-4 mt-2 border-t border-slate-200 dark:border-slate-700 space-y-3">
+            <h3 className="text-sm font-bold">{isRtl ? 'طرق الدفع المعتمدة' : 'Accepted Payment Methods'}</h3>
+            <div>
+              <label className="block text-xs mb-1">{isRtl ? 'رقم حساب زين كاش' : 'ZainCash account number'}</label>
+              <input dir="ltr" inputMode="numeric" value={formSettings.zainCashNumber || ''} onChange={(e) => setFormSettings((p) => ({ ...p, zainCashNumber: e.target.value.replace(/[^0-9]/g, '').slice(0, 15) }))} placeholder="07812636447" className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+            </div>
+            <div>
+              <label className="block text-xs mb-1">{isRtl ? 'رقم حساب ماستر كارد (10 أو 12 رقماً)' : 'Mastercard account number (10 or 12 digits)'}</label>
+              <input dir="ltr" inputMode="numeric" value={formSettings.masterCardNumber || ''} onChange={(e) => setFormSettings((p) => ({ ...p, masterCardNumber: e.target.value.replace(/[^0-9]/g, '').slice(0, 12) }))} placeholder="10 or 12 digits" maxLength={12} className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+              <p className="text-[11px] text-slate-500 mt-1">{isRtl ? 'تظهر الطريقة للمستخدم فقط عند إدخال 10 أو 12 رقماً.' : 'Shown to users only when 10 or 12 digits are entered.'}</p>
+            </div>
+          </div>
           <button type="submit" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-700 text-white text-sm font-semibold cursor-pointer">
             <Save className="w-4 h-4" /> {isRtl ? 'حفظ الإعدادات' : 'Save Settings'}
           </button>
