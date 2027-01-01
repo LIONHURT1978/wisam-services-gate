@@ -268,12 +268,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setActiveHub('overview');
       showToast(language === 'ar' ? 'مرحباً بك في منصة وسام للخدمات الإلكترونية' : 'Welcome to WISAM SERVICES', 'success');
     } catch (err) {
-      const message = err instanceof Error ? err.message : '';
-      if (!message.includes('popup-closed-by-user')) {
+      const message = err instanceof Error ? err.message : String(err);
+      const code =
+        err && typeof err === 'object' && 'code' in err
+          ? String((err as { code?: unknown }).code || 'unknown')
+          : 'unknown';
+      console.error('Google sign-in error:', { code, message, err });
+      if (!code.includes('popup-closed-by-user') && !message.includes('popup-closed-by-user')) {
         showToast(
           language === 'ar'
-            ? 'تعذر تسجيل الدخول عبر Google. يرجى السماح بالنوافذ المنبثقة والمحاولة مجدداً.'
-            : 'Google sign-in failed. Please allow popups and try again.',
+            ? `فشل تسجيل الدخول عبر Google [${code}]: ${message}`
+            : `Google sign-in failed [${code}]: ${message}`,
           'error'
         );
       }
