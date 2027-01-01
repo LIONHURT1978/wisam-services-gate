@@ -14,7 +14,7 @@ export const SubscriptionsHub: React.FC = () => {
   const availableMethods: { id: PaymentMethod; labelAr: string; labelEn: string; accountNumber: string }[] = [
     { id: 'zaincash', labelAr: 'زين كاش', labelEn: 'ZainCash', accountNumber: settings.zainCashNumber || '' },
     { id: 'mastercard', labelAr: 'ماستر كارد', labelEn: 'Mastercard', accountNumber: settings.masterCardNumber || '' },
-  ].filter((m) => m.accountNumber && (m.id !== 'mastercard' || /^\\d{10}(?:\\d{2})?$/.test(m.accountNumber)));
+  ].filter((m) => m.accountNumber && (m.id !== 'mastercard' || /^\d{10}(?:\d{2})?$/.test(m.accountNumber)));
   const [referenceNumber, setReferenceNumber] = useState('');
   const [receiptNote, setReceiptNote] = useState('');
   const [receiptName, setReceiptName] = useState('');
